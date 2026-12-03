@@ -22,11 +22,11 @@ components = [
 
 # Other pip packages to install (including vendor packages)
 requires = [
-    "phoenix6~=26.70a2",
++   "phoenix6==26.70.0a2",
     # "photonlibpy",
     # "robotpy-ctre",  # Phoenix 5
     # "robotpy-navx",
-    "robotpy-pathplannerlib",
++   # "robotpy-pathplannerlib",  # Awaiting 2027 Python release
     # "robotpy-playingwithfusion",
     # "robotpy-rev",
     # "sleipnirgroup-choreolib",
