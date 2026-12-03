@@ -1,14 +1,8 @@
-#
-# Copyright (c) FIRST and other WPILib contributors.
-# Open Source Software; you can modify and/or share it under the terms of
-# the WPILib BSD license file in the root directory of this project.
-#
-
 import commands2
-import tunables
+# import tunables
 from commands2.button import CommandXboxController, Trigger
 from commands2.sysid import SysIdRoutine
-from pathplannerlib.auto import AutoBuilder
+# from pathplannerlib.auto import AutoBuilder
 from phoenix6 import swerve
 from wpilib import RobotState
 from wpimath import Rotation2d
@@ -16,6 +10,9 @@ from wpimath.units import rotations_to_radians
 
 from generated.tuner_constants import TunerConstants
 from swerve_telemetry import SwerveTelemetry
+
+from utils import math_utils
+from subsystems.drivetrain import deadband, rotation_curve
 
 
 class RobotContainer:
@@ -57,8 +54,8 @@ class RobotContainer:
         self.drivetrain = TunerConstants.create_drivetrain()
 
         # Path follower
-        self._auto_chooser = AutoBuilder.buildAutoChooser("Tests")
-        tunables.publish("Auto Mode", self._auto_chooser)
+#        self._auto_chooser = AutoBuilder.buildAutoChooser("Tests")
+#        tunables.publish("Auto Mode", self._auto_chooser)
 
         # Configure the button bindings
         self.configure_button_bindings()
@@ -146,4 +143,4 @@ class RobotContainer:
 
         :returns: the command to run in autonomous
         """
-        return self._auto_chooser.get_selected()
+#        return self._auto_chooser.get_selected()

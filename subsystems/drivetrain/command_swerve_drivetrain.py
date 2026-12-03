@@ -1,8 +1,8 @@
 from commands2 import Command, Subsystem
 from commands2.sysid import SysIdRoutine
 import math
-from pathplannerlib.auto import AutoBuilder, RobotConfig
-from pathplannerlib.controller import PIDConstants, PPHolonomicDriveController
+# from pathplannerlib.auto import AutoBuilder, RobotConfig
+# from pathplannerlib.controller import PIDConstants, PPHolonomicDriveController
 from phoenix6 import AlertableCollection, SignalLogger, swerve, units, utils
 from typing import Callable, overload
 from wpilib import Alliance, MatchState, Notifier, RobotController, RobotState
@@ -233,7 +233,7 @@ class CommandSwerveDrivetrain(Subsystem, TunerSwerveDrivetrain):
         self._register_alerts()
         if utils.is_simulation():
             self._start_sim_thread()
-        self._configure_auto_builder()
+#        self._configure_auto_builder()
 
     def _close(self):
         # destroy the sim notifier before closing the drivetrain
@@ -248,30 +248,30 @@ class CommandSwerveDrivetrain(Subsystem, TunerSwerveDrivetrain):
             self._device_alerts.with_alertable(module.encoder)
         self._device_alerts.with_alertable(self.pigeon2)
 
-    def _configure_auto_builder(self):
-        config = RobotConfig.fromGUISettings()
-        AutoBuilder.configure(
-            lambda: self.get_state().pose,     # Supplier of current robot pose
-            self.reset_pose,                   # Consumer for seeding pose against auto
-            lambda: self.get_state().velocity, # Supplier of current robot velocity
-            # Consumer of ChassisVelocities and feedforwards to drive the robot
-            lambda velocity, feedforwards: self.set_control(
-                self._path_apply_robot_velocity
-                .with_velocity(velocity.discretize(0.020))
-                .with_wheel_force_feedforwards_x(feedforwards.robotRelativeForcesXNewtons)
-                .with_wheel_force_feedforwards_y(feedforwards.robotRelativeForcesYNewtons)
-            ),
-            PPHolonomicDriveController(
-                # PID constants for translation
-                PIDConstants(10.0, 0.0, 0.0),
-                # PID constants for rotation
-                PIDConstants(7.0, 0.0, 0.0)
-            ),
-            config,
-            # Assume the path needs to be flipped for Red vs Blue, this is normally the case
-            lambda: (MatchState.get_alliance() or Alliance.BLUE) == Alliance.RED,
-            self # Subsystem for requirements
-        )
+    # def _configure_auto_builder(self):
+    #     config = RobotConfig.fromGUISettings()
+    #     AutoBuilder.configure(
+    #         lambda: self.get_state().pose,     # Supplier of current robot pose
+    #         self.reset_pose,                   # Consumer for seeding pose against auto
+    #         lambda: self.get_state().velocity, # Supplier of current robot velocity
+    #         # Consumer of ChassisVelocities and feedforwards to drive the robot
+    #         lambda velocity, feedforwards: self.set_control(
+    #             self._path_apply_robot_velocity
+    #             .with_velocity(velocity.discretize(0.020))
+    #             .with_wheel_force_feedforwards_x(feedforwards.robotRelativeForcesXNewtons)
+    #             .with_wheel_force_feedforwards_y(feedforwards.robotRelativeForcesYNewtons)
+    #         ),
+    #         PPHolonomicDriveController(
+    #             # PID constants for translation
+    #             PIDConstants(10.0, 0.0, 0.0),
+    #             # PID constants for rotation
+    #             PIDConstants(7.0, 0.0, 0.0)
+    #         ),
+    #         config,
+    #         # Assume the path needs to be flipped for Red vs Blue, this is normally the case
+    #         lambda: (MatchState.get_alliance() or Alliance.BLUE) == Alliance.RED,
+    #         self # Subsystem for requirements
+    #     )
 
     def apply_request(
         self, request: Callable[[], swerve.requests.SwerveRequest]
