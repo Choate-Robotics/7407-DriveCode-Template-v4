@@ -74,13 +74,13 @@ class RobotContainer:
             self.drivetrain.apply_request(
                 lambda: (
                     self._drive.with_velocity_x(
-                        -self._joystick.get_left_y() * self._max_speed
+                        math_utils.curve(-self._joystick.get_left_y(), deadband) * self._max_speed
                     )  # Drive forward with negative Y (forward)
                     .with_velocity_y(
-                        -self._joystick.get_left_x() * self._max_speed
+                        math_utils.curve(-self._joystick.get_left_x(), deadband) * self._max_speed
                     )  # Drive left with negative X (left)
                     .with_rotational_rate(
-                        -self._joystick.get_right_x() * self._max_angular_rate
+                        math_utils.curve(-self._joystick.get_right_x(), deadband, rotation_curve) * self._max_angular_rate
                     )  # Drive counterclockwise with negative X (left)
                 )
             )
