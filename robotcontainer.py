@@ -73,13 +73,13 @@ class RobotContainer:
             self.drivetrain.apply_request(
                 lambda: (
                     self._drive.with_velocity_x(
-                        math_utils.curve(-self.driver_controller.get_left_y(), deadband) * self.max_speed
+                        math_utils.curve(-self.driver_controller.get_left_y(), deadband) * max_speed
                     )  # Drive forward with negative Y (forward)
                     .with_velocity_y(
-                        math_utils.curve(-self.driver_controller.get_left_x(), deadband) * self.max_speed
+                        math_utils.curve(-self.driver_controller.get_left_x(), deadband) * max_speed
                     )  # Drive left with negative X (left)
                     .with_rotational_rate(
-                        math_utils.curve(-self.driver_controller.get_right_x(), deadband, curve) * self.max_angular_rate
+                        math_utils.curve(-self.driver_controller.get_right_x(), deadband, curve) * max_angular_rate
                     )  # Drive counterclockwise with negative X (left)
                 )
             )
@@ -117,8 +117,8 @@ class RobotContainer:
         (self.driver_controller.view() & self.driver_controller.y()).while_true(
             self.drivetrain.sys_id_dynamic(SysIdRoutine.Direction.FORWARD)
         )
-        (self.driver_controller.menu() & self.driver_controller.x()).while_true(
-            self.drivetrain.sys_id_dynamic(SysIdRoutine.Direction.REVERSE)
+        (self.driver_controller.view() & self.driver_controller.x()).while_true(
+        self.drivetrain.sys_id_dynamic(SysIdRoutine.Direction.REVERSE)
         )
         (self.driver_controller.menu() & self.driver_controller.y()).while_true(
             self.drivetrain.sys_id_quasistatic(SysIdRoutine.Direction.FORWARD)
@@ -136,7 +136,7 @@ class RobotContainer:
             lambda state: self._logger.telemeterize(state)
         )
 
-    def get_autonomous_command(self) -> commands2.Command:
+    def get_autonomous_command(self) -> autos.AutoRoutine | None:
         """
         Use this to pass the autonomous command to the main {@link Robot} class.
 

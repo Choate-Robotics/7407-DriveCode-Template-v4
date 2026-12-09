@@ -2,7 +2,7 @@ from generated.tuner_constants import TunerConstants
 from wpimath.units import rotations_to_radians
 
 deadband = 0.05  # deadband for controller inputs
-rotation_curve = 2  # curve exponent for controller inputs
+curve = 2  # curve exponent for controller inputs
 
 max_speed = (
     1.0 * TunerConstants.speed_at_12_volts
