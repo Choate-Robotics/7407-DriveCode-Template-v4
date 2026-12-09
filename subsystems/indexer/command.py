@@ -8,7 +8,7 @@ class RunIndexer(commands2.Command):
     def __init__(self, subsystem: Indexer):
         super().__init__()
         self.subsystem = subsystem
-        self.addRequirements(self.subsystem)
+        self.add_requirements(self.subsystem)
 
     def initialize(self) -> None:
         self.subsystem.run_indexer()
@@ -17,19 +17,19 @@ class RunIndexer(commands2.Command):
     def execute(self) -> None:
         pass
 
-    def isFinished(self) -> None:
+    def isFinished(self) -> bool:
         return False
 
     def end(self, interrupted) -> None:
-        self.subsystem.stop_indexer_motor()
-        self.subsystem.stop_tower_motor()
+        self.subsystem.stop_indexer()
+        self.subsystem.stop_tower()
 
 class RunIndexerReverser(commands2.Command):
 
     def __init__(self, subsystem: Indexer):
         super().__init__()
         self.subsystem = subsystem
-        self.addRequirements(self.subsystem)
+        self.add_requirements(self.subsystem)
 
     def initialize(self) -> None:
         self.subsystem.run_indexer_reverse()
@@ -38,30 +38,30 @@ class RunIndexerReverser(commands2.Command):
     def execute(self) -> None:
         pass
 
-    def isFinished(self) -> None:
+    def isFinished(self) -> bool:
         return False
 
     def end(self, interrupted) -> None:
-        self.subsystem.stop_indexer_motor()
-        self.subsystem.stop_tower_motor()
+        self.subsystem.stop_indexer()
+        self.subsystem.stop_tower()
 
 class StopIndexer(commands2.Command):
 
     def __init__(self, subsystem: Indexer):
         super().__init__()
         self.subsystem = subsystem
-        self.addRequirements(self.subsystem)
+        self.add_requirements(self.subsystem)
 
     def initialize(self) -> None:
-        self.subsystem.stop_indexer_motor()
-        self.subsystem.stop_tower_motor()
+        self.subsystem.stop_indexer()
+        self.subsystem.stop_tower()
 
     def execute(self) -> None:
         pass
 
-    def isFinished(self) -> None:
+    def isFinished(self) -> bool:
         return True
 
     def end(self, interrupted) -> None:
-        self.subsystem.stop_indexer_motor()
-        self.subsystem.stop_tower_motor()
+        self.subsystem.stop_indexer()
+        self.subsystem.stop_tower()

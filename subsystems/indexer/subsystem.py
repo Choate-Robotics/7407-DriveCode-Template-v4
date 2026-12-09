@@ -22,17 +22,17 @@ class Indexer(Subsystem):
         apply_config(self.indexer_motor, self.indexer_config)
         apply_config(self.tower_motor, self.tower_config)
 
-        self.table = ntcore.NetworkTableInstance.getDefault().getTable("indexer")
-        self.indexer_running_pub = self.table.getBooleanTopic("indexer running").publish()
-        self.indexer_reversed_pub = self.table.getBooleanTopic("indexer reversed").publish()
-        self.tower_motor_current_pub = self.table.getDoubleTopic("tower motor current").publish()
-        self.indexer_motor_current_pub = self.table.getDoubleTopic("indexer motor current").publish()
-        self.tower_motor_velocity_pub = self.table.getDoubleTopic("tower motor velocity").publish()
-        self.indexer_motor_velocity_pub = self.table.getDoubleTopic("indexer motor velocity").publish()
+        self.table = ntcore.NetworkTableInstance.get_default().get_table("indexer")
+        self.indexer_running_pub = self.table.get_boolean_topic("indexer running").publish()
+        self.indexer_reversed_pub = self.table.get_boolean_topic("indexer reversed").publish()
+        self.tower_motor_current_pub = self.table.get_double_topic("tower motor current").publish()
+        self.indexer_motor_current_pub = self.table.get_double_topic("indexer motor current").publish()
+        self.tower_motor_velocity_pub = self.table.get_double_topic("tower motor velocity").publish()
+        self.indexer_motor_velocity_pub = self.table.get_double_topic("indexer motor velocity").publish()
 
 
     def run_indexer(self):
-        self.indexer_motor.self_control(
+        self.indexer_motor.set_control(
             self.control_duty_cycle.with_output(indexer_speed)
         )
 
@@ -41,33 +41,33 @@ class Indexer(Subsystem):
 
     def run_tower(self):
 
-        self.tower_motor.self_control(
-            self.control_duty_cycle.with_output(tower_duty_cycle)
+        self.tower_motor.set_control(
+            self.control_velocity.with_velocity(tower_speed)
         )
 
     def run_indexer_reverse(self):
-        self.indexer_motor.self_control(
-            self.control_duty_cycle.with_velocity(-indexer_speed)
+        self.indexer_motor.set_control(
+            self.control_velocity.with_velocity(-indexer_speed)
         )
 
         self.indexer_running = True
         self.indexer_reversed: bool = True
 
     def run_tower_reverse(self):
-        self.tower_motor.self_control(
-            self.control_duty_cycle.with_velocity(-tower_speed)
+        self.tower_motor.set_control(
+            self.control_velocity.with_velocity(-tower_speed)
         )
         self.tower_running = True
         self.tower_reversed: bool = True
 
     def stop_indexer(self):
-        self.indexer_motor.self_control(
+        self.indexer_motor.set_control(
             self.control_duty_cycle.with_output(0)
         )
         self.indexer_running = False
 
     def stop_tower(self):
-        self.tower_motor.self_control(
+        self.tower_motor.set_control(
             self.control_duty_cycle.with_output(0)
         )
         self.tower_running = False
