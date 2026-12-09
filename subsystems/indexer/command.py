@@ -24,7 +24,7 @@ class RunIndexer(commands2.Command):
         self.subsystem.stop_indexer()
         self.subsystem.stop_tower()
 
-class RunIndexerReverser(commands2.Command):
+class RunIndexerReversed(commands2.Command):
 
     def __init__(self, subsystem: Indexer):
         super().__init__()
@@ -64,4 +64,23 @@ class StopIndexer(commands2.Command):
 
     def end(self, interrupted) -> None:
         self.subsystem.stop_indexer()
+        self.subsystem.stop_tower()
+
+class RunTower(commands2.Command):
+
+    def __init__(self, subsystem: Indexer):
+        super().__init__()
+        self.subsystem = subsystem
+        self.add_requirements(self.subsystem)
+
+    def initialize(self) -> None:
+        self.subsystem.run_tower()
+
+    def execute(self) -> None:
+        pass
+
+    def isFinished(self) -> bool:
+        return False
+
+    def end(self, interrupted) -> None:
         self.subsystem.stop_tower()
