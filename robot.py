@@ -9,6 +9,7 @@ import commands2
 from phoenix6 import HootAutoReplay, HootReplay
 
 from robotcontainer import RobotContainer
+from utils.alliance_flip_util import get_alliance
 
 
 class MyRobot(commands2.TimedCommandRobot):
@@ -54,10 +55,20 @@ class MyRobot(commands2.TimedCommandRobot):
 
     def autonomous_init(self) -> None:
         # This autonomous runs the autonomous command selected by your RobotContainer class.
-        self._autonomous_command = self._container.get_autonomous_command()
+        self.auto = self._container.get_autonomous_command()
 
-        if self._autonomous_command:
-            commands2.CommandScheduler.get_instance().schedule(self._autonomous_command)
+        # Reset the robot's pose if the autonomous routine has a starting pose.
+        if self.auto.start_pose is not None:
+            # TODO: Apply alliance flipping once the 2027 field is available.
+            # starting_pose = get_alliance(auto.start_pose)
+            starting_pose = self.auto.start_pose
+
+            self._container.drivetrain.reset_pose(starting_pose)
+            
+        if self.auto:
+            commands2.CommandScheduler.get_instance().schedule(
+                self.auto.command
+            )
 
     def autonomous_periodic(self) -> None:
         pass
@@ -66,10 +77,7 @@ class MyRobot(commands2.TimedCommandRobot):
         pass
 
     def teleop_init(self) -> None:
-        # This makes sure that the autonomous stops running when
-        # teleop starts running. If you want the autonomous to
-        # continue until interrupted by another command, remove
-        # this line or comment it out.
+        # This makes sure that the autonomous stops running when teleop starts running.
         if self._autonomous_command:
             commands2.CommandScheduler.get_instance().cancel(self._autonomous_command)
 
