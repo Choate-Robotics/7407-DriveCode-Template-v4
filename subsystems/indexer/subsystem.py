@@ -6,6 +6,7 @@ import commands2
 from utils.phoenix_util import apply_config
 
 class Indexer(commands2.Subsystem):
+    # Hello world
     def __init__(self):
         super().__init__()
 
