@@ -11,6 +11,10 @@ from phoenix6 import HootAutoReplay, HootReplay
 from robotcontainer import RobotContainer
 from utils.alliance_flip_util import get_alliance
 
+from ntcore import NetworkTableInstance
+from wpilib import Timer
+from utils.local_logger import start_logging
+
 
 class MyRobot(commands2.TimedCommandRobot):
     """
@@ -24,8 +28,15 @@ class MyRobot(commands2.TimedCommandRobot):
         initialization code.
         """
         super().__init__()
+        start_logging()
 
         self._replay = HootReplay("./logs/example.hoot")
+
+        # Robot loop timing
+        self.nt_inst = NetworkTableInstance.get_default()
+        self.time_table = self.nt_inst.get_table("Timing")
+        self.time_pub = self.time_table.get_double_topic("Loop time").publish()
+        self.time = Timer.get_monotonic_timestamp()
 
         self._autonomous_command: commands2.Command | None = None
         # Instantiate our RobotContainer.  This will perform all our button bindings, and put our
@@ -42,7 +53,9 @@ class MyRobot(commands2.TimedCommandRobot):
         self.add_periodic(self._time_and_ds_replay.update, self.DEFAULT_PERIOD, -0.001)
 
     def robot_periodic(self) -> None:
-        pass
+        current_time = Timer.get_monotonic_timestamp()
+        self.time_pub.set(current_time - self.time)
+        self.time = current_time
 
     def disabled_init(self) -> None:
         pass
