@@ -16,6 +16,8 @@ class Indexer(commands2.Subsystem):
         # Indexer Attributes
         self.indexer_running = False
         self.indexer_reversed = False
+        self.is_running = False
+        self.reversed = False
 
         # Connect motors 
         self.indexer_motor = hardware.TalonFX( indexer_motor_id, canbus )
@@ -28,20 +30,44 @@ class Indexer(commands2.Subsystem):
         # Run table initialization method
         self.setup_table()
 
+# ---------------------------- RUN AND STOP ----------------------------
     def run_indexer(self):
         self.indexer_motor.set_control(
             self.control_duty_cycle.with_output(indexer_speed)
         )
+        self.is_running = True
+        self.reversed = False
 
-    def run_indexer_reverse(self):
+    def run_tower(self):
+        self.tower_motor.set_control(
+            self.control_duty_cycle.with_output(tower_speed)
+        )
+        self.is_running = True
+        self.reversed = False
+
+    def run_indexer_tower_reverse(self):
         self.indexer_motor.set_control(
             self.control_duty_cycle.with_output(-indexer_speed)
         )
+        self.tower_motor.set_control(
+            self.control_duty_cycle.with_output(tower_speed)
+        )
+        self.is_running = True
+        self.reversed = True
 
     def stop_indexer(self):
         self.indexer_motor.set_control(
             self.control_duty_cycle.with_output(0)
         )
+        self.is_running = False
+        self.reversed = False
+
+    def stop_tower(self):
+        self.tower_motor.set_control(
+            self.control_duty_cycle.with_output(0)
+        )
+        self.is_running = False
+        self.reversed = False
 
 # ---------------------------- GETTERS ----------------------------
     # Returns the motor's supply current 
