@@ -1,14 +1,14 @@
 # from utils.field_constants import *
 from wpimath import Translation2d, Translation3d, Pose2d, Pose3d, Rotation2d
-from wpilib import DriverStation
+from wpilib import MatchState, Alliance 
 import math
 from typing import overload
 
 ### Credit to Team 6328 Mechanical Advantage
 
 def should_flip() -> bool:
-    alliance = DriverStation.getAlliance()
-    return alliance == DriverStation.Alliance.kRed if alliance is not None else False
+    alliance = MatchState.get_alliance()
+    return alliance == Alliance.RED if alliance is not None else False
 
 def get_x(x: float) -> float:
     # return FIELD_LENGTH - x if should_flip() else x
@@ -37,12 +37,12 @@ def get_alliance(x):
         return Pose3d(get_alliance(x.translation()), get_alliance(x.rotation()))
 
     if isinstance(x, Rotation2d):
-        return x.rotateBy(Rotation2d.fromDegrees(180)) if should_flip() else x
+        return x.rotate_by(Rotation2d.from_degrees(180)) if should_flip() else x
 
     if isinstance(x, Translation2d):
-        return Translation2d(get_x(x.X()), get_y(x.Y()))
+        return Translation2d(get_x(x.x()), get_y(x.y()))
 
     if isinstance(x, Translation3d):
-        return Translation3d(get_x(x.X()), get_y(x.Y()), x.Z())
+        return Translation3d(get_x(x.x()), get_y(x.y()), x.z())
 
     raise TypeError(f"Unsupported type: {type(x)}")
