@@ -10,3 +10,6 @@ max_speed = (
 max_angular_rate = rotations_to_radians(
     0.75
 )  # 3/4 of a rotation per second max angular velocity
+
+translation_deadband_min = 0.125
+translation_deadband_max = 0.925

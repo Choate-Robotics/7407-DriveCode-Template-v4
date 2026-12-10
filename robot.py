@@ -6,7 +6,7 @@
 #
 
 import commands2
-from phoenix6 import HootAutoReplay, HootReplay
+from phoenix6 import HootAutoReplay
 
 from robotcontainer import RobotContainer
 from utils.alliance_flip_util import get_alliance
@@ -29,8 +29,6 @@ class MyRobot(commands2.TimedCommandRobot):
         """
         super().__init__()
         start_logging()
-
-        self._replay = HootReplay("./logs/example.hoot")
 
         # Robot loop timing
         self.nt_inst = NetworkTableInstance.get_default()

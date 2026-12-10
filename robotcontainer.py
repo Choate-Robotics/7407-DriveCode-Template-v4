@@ -1,6 +1,12 @@
+#
+# Copyright (c) FIRST and other WPILib contributors.
+# Open Source Software; you can modify and/or share it under the terms of
+# the WPILib BSD license file in the root directory of this project.
+#
+
 import commands2
 from commands2.button import CommandXboxController, Trigger
-from commands2.sysid import SysIdRoutine
+# from commands2.sysid import SysIdRoutine
 from phoenix6 import swerve
 from wpilib import RobotState
 from wpimath import Rotation2d
@@ -48,6 +54,24 @@ class RobotContainer:
         self.operator_controller = CommandXboxController(1)
 
         self.drivetrain = TunerConstants.create_drivetrain()
+        
+        def _drive_request(self):
+            # Note that X is defined as forward according to WPILib convention,
+            # and Y is defined as to the left according to WPILib convention.
+            vx, vy = math_utils.radial_curve(
+                -self.driver_controller.get_left_y(),
+                -self.driver_controller.get_left_x(),
+                translation_deadband_min,
+                translation_deadband_max,
+            )
+
+            return (
+                self._drive.with_velocity_x(vx * max_speed)  # Drive forward with negative Y (forward)
+                .with_velocity_y(vy * max_speed)  # Drive left with negative X (left)
+                .with_rotational_rate(
+                    math_utils.curve(-self.driver_controller.get_right_x(), deadband, curve) * max_angular_rate
+                )  # Drive counterclockwise with negative X (left)
+            )
 
         # Initialize auto chooser
         self.auto_selection = tunables.Selectable[autos.AutoRoutine]()
@@ -70,19 +94,7 @@ class RobotContainer:
         # and Y is defined as to the left according to WPILib convention.
         self.drivetrain.set_default_command(
             # Drivetrain will execute this command periodically
-            self.drivetrain.apply_request(
-                lambda: (
-                    self._drive.with_velocity_x(
-                        math_utils.curve(-self.driver_controller.get_left_y(), deadband) * max_speed
-                    )  # Drive forward with negative Y (forward)
-                    .with_velocity_y(
-                        math_utils.curve(-self.driver_controller.get_left_x(), deadband) * max_speed
-                    )  # Drive left with negative X (left)
-                    .with_rotational_rate(
-                        math_utils.curve(-self.driver_controller.get_right_x(), deadband, curve) * max_angular_rate
-                    )  # Drive counterclockwise with negative X (left)
-                )
-            )
+            self.drivetrain.apply_request(self._drive_request)
         )
 
         # Idle while the robot is disabled. This ensures the configured
@@ -114,18 +126,18 @@ class RobotContainer:
 
         # Run SysId routines when holding back (view)/start (menu) and X/Y.
         # Note that each routine should be run exactly once in a single log.
-        (self.driver_controller.view() & self.driver_controller.y()).while_true(
-            self.drivetrain.sys_id_dynamic(SysIdRoutine.Direction.FORWARD)
-        )
-        (self.driver_controller.view() & self.driver_controller.x()).while_true(
-        self.drivetrain.sys_id_dynamic(SysIdRoutine.Direction.REVERSE)
-        )
-        (self.driver_controller.menu() & self.driver_controller.y()).while_true(
-            self.drivetrain.sys_id_quasistatic(SysIdRoutine.Direction.FORWARD)
-        )
-        (self.driver_controller.menu() & self.driver_controller.x()).while_true(
-            self.drivetrain.sys_id_quasistatic(SysIdRoutine.Direction.REVERSE)
-        )
+        # (self.driver_controller.view() & self.driver_controller.y()).while_true(
+        #     self.drivetrain.sys_id_dynamic(SysIdRoutine.Direction.FORWARD)
+        # )
+        # (self.driver_controller.view() & self.driver_controller.x()).while_true(
+        # self.drivetrain.sys_id_dynamic(SysIdRoutine.Direction.REVERSE)
+        # )
+        # (self.driver_controller.menu() & self.driver_controller.y()).while_true(
+        #     self.drivetrain.sys_id_quasistatic(SysIdRoutine.Direction.FORWARD)
+        # )
+        # (self.driver_controller.menu() & self.driver_controller.x()).while_true(
+        #     self.drivetrain.sys_id_quasistatic(SysIdRoutine.Direction.REVERSE)
+        # )
 
         # reset the field-centric heading on left bumper press
         self.driver_controller.left_bumper().on_true(

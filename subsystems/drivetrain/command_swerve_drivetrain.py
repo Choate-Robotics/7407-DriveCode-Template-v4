@@ -7,7 +7,7 @@ from phoenix6 import AlertableCollection, SignalLogger, swerve, units, utils
 from typing import Callable, overload
 from wpilib import Alliance, MatchState, Notifier, RobotController, RobotState
 from wpilib.sysid import SysIdRoutineLog
-from wpimath import Rotation2d
+from wpimath import Pose2d, Rotation2d, Translation2d
 
 from generated.tuner_constants import TunerSwerveDrivetrain
 
@@ -135,6 +135,10 @@ class CommandSwerveDrivetrain(Subsystem, TunerSwerveDrivetrain):
             self, drivetrain_constants, arg0, arg1, arg2, arg3
         )
 
+        # Cache the drivetrain state to avoid repeated state retrievals
+        # during the same robot loop.
+        self._cached_state: swerve.SwerveDrivetrain.SwerveDriveState | None = None
+
         self._sim_notifier: Notifier | None = None
         self._last_sim_time: units.second = 0.0
 
@@ -235,6 +239,33 @@ class CommandSwerveDrivetrain(Subsystem, TunerSwerveDrivetrain):
             self._start_sim_thread()
 #        self._configure_auto_builder()
 
+        def _state(self) -> swerve.SwerveDrivetrain.SwerveDriveState:
+            if self._cached_state is None:
+                self._cached_state = self.get_state_copy()
+            return self._cached_state
+
+        def get_pose(self) -> Pose2d:
+            return self._state().pose
+
+        def get_speeds(self):
+            return self._state().velocity
+        
+        def reset_pose(self, pose: Pose2d):
+            TunerSwerveDrivetrain.reset_pose(self, pose)
+            self._cached_state = None
+
+        def reset_translation(self, translation: Translation2d):
+            TunerSwerveDrivetrain.reset_translation(self, translation)
+            self._cached_state = None
+
+        def reset_rotation(self, rotation: Rotation2d):
+            TunerSwerveDrivetrain.reset_rotation(self, rotation)
+            self._cached_state = None
+
+        def seed_field_centric(self, rotation: Rotation2d = Rotation2d()):
+            TunerSwerveDrivetrain.seed_field_centric(self, rotation)
+            self._cached_state = None
+
     def _close(self):
         # destroy the sim notifier before closing the drivetrain
         self._sim_notifier = None
@@ -311,6 +342,10 @@ class CommandSwerveDrivetrain(Subsystem, TunerSwerveDrivetrain):
         return self._sys_id_routine_to_apply.dynamic(direction)
 
     def periodic(self):
+
+        # Clear the cached drivetrain state at the start of each loop.
+        self._cached_state = None
+
         # Periodically try to apply the operator forward direction for OperatorPerspective control.
         # If we haven't applied the operator forward direction before, then we should apply it regardless of DS state.
         # This allows us to correct the forward direction in case the robot code restarts mid-match.
@@ -329,6 +364,7 @@ class CommandSwerveDrivetrain(Subsystem, TunerSwerveDrivetrain):
                 self._has_applied_forward_direction = True
 
         self._device_alerts.report()
+        
 
     def _start_sim_thread(self):
         def _sim_periodic():
