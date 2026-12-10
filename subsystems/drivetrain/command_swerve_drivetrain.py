@@ -239,32 +239,46 @@ class CommandSwerveDrivetrain(Subsystem, TunerSwerveDrivetrain):
             self._start_sim_thread()
 #        self._configure_auto_builder()
 
-        def _state(self) -> swerve.SwerveDrivetrain.SwerveDriveState:
-            if self._cached_state is None:
-                self._cached_state = self.get_state_copy()
-            return self._cached_state
+    def _state(self) -> swerve.SwerveDrivetrain.SwerveDriveState:
+        if self._cached_state is None:
+            self._cached_state = self.get_state_copy()
+        return self._cached_state
 
-        def get_pose(self) -> Pose2d:
-            return self._state().pose
+    def get_pose(self) -> Pose2d:
+        return self._state().pose
 
-        def get_speeds(self):
-            return self._state().velocity
-        
-        def reset_pose(self, pose: Pose2d):
-            TunerSwerveDrivetrain.reset_pose(self, pose)
-            self._cached_state = None
+    def get_speeds(self):
+        return self._state().velocity
+    
+    def reset_pose(self, pose: Pose2d):
+        TunerSwerveDrivetrain.reset_pose(self, pose)
+        self._cached_state = None
 
-        def reset_translation(self, translation: Translation2d):
-            TunerSwerveDrivetrain.reset_translation(self, translation)
-            self._cached_state = None
+    def reset_translation(self, translation: Translation2d):
+        TunerSwerveDrivetrain.reset_translation(self, translation)
+        self._cached_state = None
 
-        def reset_rotation(self, rotation: Rotation2d):
-            TunerSwerveDrivetrain.reset_rotation(self, rotation)
-            self._cached_state = None
+    def reset_rotation(self, rotation: Rotation2d):
+        TunerSwerveDrivetrain.reset_rotation(self, rotation)
+        self._cached_state = None
 
-        def seed_field_centric(self, rotation: Rotation2d = Rotation2d()):
-            TunerSwerveDrivetrain.seed_field_centric(self, rotation)
-            self._cached_state = None
+    def seed_field_centric(self, rotation: Rotation2d = Rotation2d()):
+        TunerSwerveDrivetrain.seed_field_centric(self, rotation)
+        self._cached_state = None
+
+    def add_vision_measurement(
+        self,
+        vision_robot_pose: Pose2d,
+        timestamp: units.second,
+        vision_measurement_std_devs: tuple[float, float, float] | None = None,
+    ):
+        TunerSwerveDrivetrain.add_vision_measurement(
+            self,
+            vision_robot_pose,
+            timestamp,
+            vision_measurement_std_devs,
+        )
+        self._cached_state = None
 
     def _close(self):
         # destroy the sim notifier before closing the drivetrain

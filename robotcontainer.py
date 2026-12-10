@@ -54,24 +54,6 @@ class RobotContainer:
         self.operator_controller = CommandXboxController(1)
 
         self.drivetrain = TunerConstants.create_drivetrain()
-        
-        def _drive_request(self):
-            # Note that X is defined as forward according to WPILib convention,
-            # and Y is defined as to the left according to WPILib convention.
-            vx, vy = math_utils.radial_curve(
-                -self.driver_controller.get_left_y(),
-                -self.driver_controller.get_left_x(),
-                translation_deadband_min,
-                translation_deadband_max,
-            )
-
-            return (
-                self._drive.with_velocity_x(vx * max_speed)  # Drive forward with negative Y (forward)
-                .with_velocity_y(vy * max_speed)  # Drive left with negative X (left)
-                .with_rotational_rate(
-                    math_utils.curve(-self.driver_controller.get_right_x(), deadband, curve) * max_angular_rate
-                )  # Drive counterclockwise with negative X (left)
-            )
 
         # Initialize auto chooser
         self.auto_selection = tunables.Selectable[autos.AutoRoutine]()
@@ -82,6 +64,24 @@ class RobotContainer:
 
         # Configure the button bindings
         self.configure_button_bindings()
+
+    def _drive_request(self):
+        # Note that X is defined as forward according to WPILib convention,
+        # and Y is defined as to the left according to WPILib convention.
+        vx, vy = math_utils.radial_curve(
+            -self.driver_controller.get_left_y(),
+            -self.driver_controller.get_left_x(),
+            translation_deadband_min,
+            translation_deadband_max,
+        )
+
+        return (
+            self._drive.with_velocity_x(vx * max_speed)  # Drive forward with negative Y (forward)
+            .with_velocity_y(vy * max_speed)  # Drive left with negative X (left)
+            .with_rotational_rate(
+                math_utils.curve(-self.driver_controller.get_right_x(), deadband, curve) * max_angular_rate
+            )  # Drive counterclockwise with negative X (left)
+        )
 
     def configure_button_bindings(self) -> None:
         """
