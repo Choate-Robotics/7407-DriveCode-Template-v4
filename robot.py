@@ -47,7 +47,7 @@ class MyRobot(commands2.TimedCommandRobot):
             .with_driver_station_replay()
             .with_joystick_replay()
         )
-        self.add_periodic(self._time_and_ds_replay.update, self.DEFAULT_PERIOD, -0.001)
+        self.add_periodic(self._time_and_ds_replay.update, 0.020, -0.001)
 
     def robot_periodic(self) -> None:
         current_time = Timer.get_monotonic_timestamp()
