@@ -17,11 +17,11 @@ class SetElevator(commands2.Command):
     def execute(self) -> None:
         pass
 
-    def isFinished(self) -> None:
+    def isFinished(self) -> bool:
         return False
 
     def end(self, interrupted) -> None:
         self.subsystem.stop_elevator()
 
-    
+
 
