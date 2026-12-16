@@ -4,6 +4,7 @@ from phoenix6 import hardware, controls #StatusSignal, , configs, , signals
 import commands2
 from utils.phoenix_utils import apply_config
 
+
 class Indexer(commands2.Subsystem):
     def __init__(self):
         super().__init__()
@@ -18,6 +19,7 @@ class Indexer(commands2.Subsystem):
         self.indexer_reversed = False
         self.is_running = False
         self.reversed = False
+        print(self.indexer_running)
 
         # Connect motors 
         self.indexer_motor = hardware.TalonFX( indexer_motor_id, canbus )
@@ -123,3 +125,5 @@ class Indexer(commands2.Subsystem):
     def periodic(self):
         self.update_table()
 # ---------------------------- ----------------------------
+'''if __name__ == "__main__":
+    indexer = Indexer()'''

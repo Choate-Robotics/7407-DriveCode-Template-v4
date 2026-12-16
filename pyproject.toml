@@ -20,6 +20,8 @@ components = [
     # "xrp",
 ]
 
+robotpy_extras = ["commands2"]
+
 # Other pip packages to install (including vendor packages)
 requires = [
     "phoenix6==26.70.0a2",
