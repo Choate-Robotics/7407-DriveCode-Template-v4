@@ -6,9 +6,14 @@
 #
 
 import commands2
-from phoenix6 import HootAutoReplay, HootReplay
+from phoenix6 import HootAutoReplay
 
 from robotcontainer import RobotContainer
+from utils.alliance_flip_util import get_alliance
+
+from ntcore import NetworkTableInstance
+from wpilib import Timer
+from utils.local_logger import start_logging
 
 
 class MyRobot(commands2.TimedCommandRobot):
@@ -23,10 +28,14 @@ class MyRobot(commands2.TimedCommandRobot):
         initialization code.
         """
         super().__init__()
+        start_logging()
 
-        self._replay = HootReplay("./logs/example.hoot")
+        # Robot loop timing
+        self.nt_inst = NetworkTableInstance.get_default()
+        self.time_table = self.nt_inst.get_table("Timing")
+        self.time_pub = self.time_table.get_double_topic("Loop time").publish()
+        self.time = Timer.get_monotonic_timestamp()
 
-        self._autonomous_command: commands2.Command | None = None
         # Instantiate our RobotContainer.  This will perform all our button bindings, and put our
         # autonomous chooser on the dashboard.
         self._container = RobotContainer()
@@ -38,10 +47,12 @@ class MyRobot(commands2.TimedCommandRobot):
             .with_driver_station_replay()
             .with_joystick_replay()
         )
-        self.add_periodic(self._time_and_ds_replay.update, self.DEFAULT_PERIOD, -0.001)
+        self.add_periodic(self._time_and_ds_replay.update, 0.020, -0.001)
 
     def robot_periodic(self) -> None:
-        pass
+        current_time = Timer.get_monotonic_timestamp()
+        self.time_pub.set(current_time - self.time)
+        self.time = current_time
 
     def disabled_init(self) -> None:
         pass
@@ -54,25 +65,31 @@ class MyRobot(commands2.TimedCommandRobot):
 
     def autonomous_init(self) -> None:
         # This autonomous runs the autonomous command selected by your RobotContainer class.
-        self._autonomous_command = self._container.get_autonomous_command()
+        auto = self._container.get_autonomous_command()
 
-        if self._autonomous_command:
-            commands2.CommandScheduler.get_instance().schedule(self._autonomous_command)
+        if auto is None:
+            return
+
+        # Reset the robot's pose if the autonomous routine has a starting pose.
+        if auto.start_pose is not None:
+            # TODO: Apply alliance flipping once the 2027 field is available.
+            # starting_pose = get_alliance(auto.start_pose)
+            starting_pose = auto.start_pose
+
+            self._container.drivetrain.reset_pose(starting_pose)
+
+        commands2.CommandScheduler.get_instance().schedule(auto.command)
 
     def autonomous_periodic(self) -> None:
         pass
 
     def autonomous_exit(self) -> None:
-        pass
+        # This makes sure that the autonomous stops running when teleop starts running.
+        commands2.CommandScheduler.get_instance().cancel_all()
 
     def teleop_init(self) -> None:
-        # This makes sure that the autonomous stops running when
-        # teleop starts running. If you want the autonomous to
-        # continue until interrupted by another command, remove
-        # this line or comment it out.
-        if self._autonomous_command:
-            commands2.CommandScheduler.get_instance().cancel(self._autonomous_command)
-
+        pass
+    
     def teleop_periodic(self) -> None:
         pass
 
