@@ -136,22 +136,22 @@ class RobotContainer:
         # Run SysId routines when holding back (view)/start (menu) and X/Y.
         # Note that each routine should be run exactly once in a single log.
         # sys_id_target = CommandSwerveDrivetrain.SysIdTarget.TRANSLATION
-        # (self._joystick.view() & self.driver_controller.y()).while_true(
+        # (self.driver_controller.view() & self.driver_controller.y()).while_true(
         #     self.drivetrain.sys_id_dynamic(
         #         sys_id_target, SysIdRoutine.Direction.FORWARD
         #     )
         # )
-        # (self._joystick.view() & self.driver_controller.x()).while_true(
+        # (self.driver_controller.view() & self.driver_controller.x()).while_true(
         #     self.drivetrain.sys_id_dynamic(
         #         sys_id_target, SysIdRoutine.Direction.REVERSE
         #     )
         # )
-        # (self._joystick.menu() & self.driver_controller.y()).while_true(
+        # (self.driver_controller.menu() & self.driver_controller.y()).while_true(
         #     self.drivetrain.sys_id_quasistatic(
         #         sys_id_target, SysIdRoutine.Direction.FORWARD
         #     )
         # )
-        # (self._joystick.menu() & self.driver_controller.x()).while_true(
+        # (self.driver_controller.menu() & self.driver_controller.x()).while_true(
         #     self.drivetrain.sys_id_quasistatic(
         #         sys_id_target, SysIdRoutine.Direction.REVERSE
         #     )
