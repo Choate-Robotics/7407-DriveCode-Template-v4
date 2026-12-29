@@ -46,9 +46,9 @@ class TunerConstants:
     _drive_closed_loop_output = swerve.ClosedLoopOutputType.VOLTAGE
 
     # The type of motor used for the drive motor
-    _drive_motor_type = swerve.DriveMotorArrangement.TALON_FX_INTEGRATED
+    _drive_motor_type = swerve.DriveMotorArrangement.TALON_FX_INTEGRATED_KRAKEN_X60
     # The type of motor used for the steer motor
-    _steer_motor_type = swerve.SteerMotorArrangement.TALON_FX_INTEGRATED
+    _steer_motor_type = swerve.SteerMotorArrangement.TALON_FX_INTEGRATED_KRAKEN_X44
 
     # The remote sensor feedback type to use for the steer motors;
     # When not Pro-licensed, Fused*/Sync* automatically fall back to Remote*
@@ -75,8 +75,8 @@ class TunerConstants:
         .with_stator_current_limit_enable(True)
     )
     _encoder_initial_configs = configs.CANcoderConfiguration()
-    # Configs for the Pigeon 2; leave this None to skip applying Pigeon 2 configs
-    _pigeon_configs: configs.Pigeon2Configuration | None = None
+    # Configs for the Pigeon; leave this None to skip applying Pigeon configs
+    _pigeon_configs: configs.Pigeon3Configuration | None = None
 
     # CAN bus that the devices are located on;
     # All swerve devices must share the same CAN bus
@@ -108,10 +108,13 @@ class TunerConstants:
     _drive_friction_voltage: units.volt = 0.2
 
     drivetrain_constants = (
-        swerve.SwerveDrivetrainConstants()
+        swerve.SwerveDrivetrainConstants[
+            configs.Pigeon3Configuration,
+        ]()
         .with_network(canbus)
-        .with_pigeon2_id(_pigeon_id)
-        .with_pigeon2_configs(_pigeon_configs)
+        .with_pigeon_type(swerve.PigeonArrangement.PIGEON3)
+        .with_pigeon_id(_pigeon_id)
+        .with_pigeon_configs(_pigeon_configs)
     )
 
     _constants_creator = (
@@ -133,6 +136,8 @@ class TunerConstants:
         .with_drive_motor_type(_drive_motor_type)
         .with_steer_motor_type(_steer_motor_type)
         .with_feedback_source(_steer_feedback_type)
+        .with_steer_motion_magic_expo_k_v(0.0)
+        .with_steer_motion_magic_expo_k_a(0.0)
         .with_drive_motor_initial_configs(_drive_initial_configs)
         .with_steer_motor_initial_configs(_steer_initial_configs)
         .with_encoder_initial_configs(_encoder_initial_configs)
@@ -253,9 +258,14 @@ class TunerConstants:
 
 
 class TunerSwerveDrivetrain(
-    swerve.SwerveDrivetrain[hardware.TalonFX, hardware.TalonFX, hardware.CANcoder]
+    swerve.SwerveDrivetrain[
+        hardware.TalonFX,
+        hardware.TalonFX,
+        hardware.CANcoder,
+        hardware.Pigeon3,
+    ]
 ):
-    """Swerve Drive class utilizing CTR Electronics' Phoenix 6 API with the selected device types."""
+    """Swerve Drive class utilizing the CTR Electronics Phoenix 6 API with the selected device types."""
 
     @overload
     def __init__(
@@ -364,6 +374,7 @@ class TunerSwerveDrivetrain(
             hardware.TalonFX,
             hardware.TalonFX,
             hardware.CANcoder,
+            hardware.Pigeon3,
             drivetrain_constants,
             arg0,
             arg1,

@@ -53,6 +53,16 @@ class RobotContainer:
         self.driver_controller = CommandXboxController(0)
         self.operator_controller = CommandXboxController(1)
 
+        self.driver_controller.get_controller().set_left_x_deadband(0.0)
+        self.driver_controller.get_controller().set_left_y_deadband(0.0)
+        self.driver_controller.get_controller().set_right_x_deadband(0.0)
+        self.driver_controller.get_controller().set_right_y_deadband(0.0)
+
+        self.operator_controller.get_controller().set_left_x_deadband(0.0)
+        self.operator_controller.get_controller().set_left_y_deadband(0.0)  
+        self.operator_controller.get_controller().set_right_x_deadband(0.0)
+        self.operator_controller.get_controller().set_right_y_deadband(0.0)
+
         self.drivetrain = TunerConstants.create_drivetrain()
 
         # Initialize auto chooser

@@ -8,6 +8,8 @@
 import commands2
 from phoenix6 import HootAutoReplay
 
+from typing import override
+
 from robotcontainer import RobotContainer
 from utils.alliance_flip_util import get_alliance
 
@@ -49,21 +51,26 @@ class MyRobot(commands2.TimedCommandRobot):
         )
         self.add_periodic(self._time_and_ds_replay.update, 0.020, -0.001)
 
+    @override
     def robot_periodic(self) -> None:
         current_time = Timer.get_monotonic_timestamp()
         self.time_pub.set(current_time - self.time)
         self.time = current_time
 
-    def disabled_init(self) -> None:
+    @override
+    def disabled_start(self) -> None:
         pass
 
+    @override
     def disabled_periodic(self) -> None:
         pass
 
-    def disabled_exit(self) -> None:
+    @override
+    def disabled_end(self) -> None:
         pass
 
-    def autonomous_init(self) -> None:
+    @override
+    def autonomous_start(self) -> None:
         # This autonomous runs the autonomous command selected by your RobotContainer class.
         auto = self._container.get_autonomous_command()
 
@@ -80,28 +87,36 @@ class MyRobot(commands2.TimedCommandRobot):
 
         commands2.CommandScheduler.get_instance().schedule(auto.command)
 
+    @override
     def autonomous_periodic(self) -> None:
         pass
 
-    def autonomous_exit(self) -> None:
+    @override
+    def autonomous_end(self) -> None:
         # This makes sure that the autonomous stops running when teleop starts running.
         commands2.CommandScheduler.get_instance().cancel_all()
 
-    def teleop_init(self) -> None:
+    @override
+    def teleop_start(self) -> None:
         pass
-    
+
+    @override
     def teleop_periodic(self) -> None:
         pass
 
-    def teleop_exit(self) -> None:
+    @override
+    def teleop_end(self) -> None:
         pass
 
-    def utility_init(self) -> None:
+    @override
+    def utility_start(self) -> None:
         # Cancels all running commands at the start of test mode
         commands2.CommandScheduler.get_instance().cancel_all()
 
+    @override
     def utility_periodic(self) -> None:
         pass
 
-    def utility_exit(self) -> None:
+    @override
+    def utility_end(self) -> None:
         pass
