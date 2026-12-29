@@ -14,6 +14,8 @@ class SwerveTelemetry:
         :type max_speed: units.meters_per_second
         """
         self._max_speed = max_speed
+        # enable logging Phoenix 6 alerts
+        SignalLogger.enable_alert_logging()
         # optionally start the SignalLogger immediately
         # SignalLogger.start()
 

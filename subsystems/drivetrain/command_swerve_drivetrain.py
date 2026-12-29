@@ -247,9 +247,9 @@ class CommandSwerveDrivetrain(Subsystem, TunerSwerveDrivetrain):
         # self._configure_auto_builder()
 
     def _state(self) -> swerve.SwerveDrivetrain.SwerveDriveState:
-            if self._cached_state is None:
-                self._cached_state = self.get_state_copy()
-            return self._cached_state
+        if self._cached_state is None:
+            self._cached_state = self.get_state_copy()
+        return self._cached_state
 
     def get_pose(self) -> Pose2d:
         return self._state().pose

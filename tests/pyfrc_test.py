@@ -3,4 +3,9 @@
     to test basic functionality of just about any robot.
 '''
 
-from wpilib.testing.robot_tests import test_disabled
+from wpilib.testing.robot_tests import (
+    test_disabled,
+    test_autonomous,
+    test_operator_control,
+    test_practice,
+)
